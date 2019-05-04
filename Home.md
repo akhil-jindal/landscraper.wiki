@@ -20,41 +20,27 @@ __Contributer: Akhil Jindal__ | https://github.com/akhil-jindal/
 
 ---
 
-### Introduction <a name="introduction"></a>
+## Introduction <a name="introduction"></a>
 
-__Problem:__ 
+It's difficult to make IP decisions for newly developed technologies, especially early on.  Currently, IP decision makers include subject matter experts (SMEs), IP attorneys, and business strategists that work together and try to answer questions such as:
 
-It is difficult to make IP decisions for newly developed technologies, especially early on.
-
-__Types of decisions that need to be made:__
-
-* What intellectual property strategy should we pursue for our technology?
+* What intellectual property strategy should we consider for our technology?
   * Patent
   * Trade secret
   * Other technology transfer mechanisms (e.g., publications, defensive public disclosures, etc.)
 
 * How many and what kinds of 'key players' are practicing in this technology area?
-  * Licensing opportunities?
+  * Licensors?
   * Competitors?
   
-* Can we forecast impasses in securing protection and enforceability?
+* Can we forecast any roadblocks in securing protection and enforceability?
 
 * Which aspects of our technology should we focus on for IP protection, and which require further development?
 
-__What is being done now?:__
-
-* Teams consisting of subject matter experts (SMEs), IP attorneys, and business strategists work together
-
-* Intellectual asset management (IAM) tools and Software as a Service (Saas) can assist with these decisions
-
-__Why is this difficult?__
-
-* Captial and time intensive
-* Both the newly developed technology and the field to which it corresponds are dynamic
-* We suffer from: analysis paralysis, emotional bias, decision fatigue
+These questions are difficult to answer and require capital and time intensive resources, an require IP decision makers to deeply understand the technology and the state of the art, and avoid analysis paralysis, emotional bias, and decision fatigue.
 
 ---
-### Brief Background <a name="background"></a>
+## Brief Background <a name="background"></a>
 
 __What is a patent?__
 
@@ -66,20 +52,20 @@ __What a patent application looks like:__
 In red boxes below are the portions of the patent application that ___landscraper___ relies upon, namely:
 * Title
 * Assignee - who has the right to the patent
-* Publication Classification - granular classification of the patented invention
+* Publication classification - granular classification of the patented invention
 * Abstract - 150 word (or less) description
 * Detailed description - an exhaustive description, encompassing all proposed embodiments, variations and applications
-* Claims (legal term) - describes the extent (i.e. the scope, of the protection conferred by a patent) or the protection sought in a patent application
+* Claims - a legal term that describes the extent (i.e. the scope, of the protection conferred by a patent) or the protection sought in a patent application
 
-![alt text](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/patent_app_I.png)
-
-<center> ........ </center> 
-
-![alt text](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/patent_app_II.png)
+![alt text](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/patent_app_I.png)
 
 <center> ........ </center> 
 
-![alt text](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/patent_app_III.png)
+![alt text](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/patent_app_II.png)
+
+<center> ........ </center> 
+
+![alt text](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/patent_app_III.png)
 
 
 __What does 'patentability' mean?:__
@@ -97,18 +83,17 @@ Here is a list of [Cooperative Patent Classifications (CPC)](https://www.uspto.g
 
 
 ---
-### Objectives <a name="objectives"></a>
+## Objectives <a name="objectives"></a>
 
 __Goal:__
 
 A user can input a sample patent application (i.e., a target patent application) and ___landscraper___ will provide a starting point for understanding the 'patent landscape' with information such as:
-* Classification(s) corresponding to the target patent application
-* Top patent publications that are most similar to the target patent application
-* Identifies 'key players' for your target patent application
+* A patent classification which corresponds to the target patent application
+* Identification of 'key players' for your target patent application
 
-__Assumptions and Approach:__
+__Assumptions:__
 
-* Currently, ___landscraper___ will only be able to process results for several computer technology subject matter areas, currently it's one of the [top areas that the U.S. is seeking IP protection in](https://www.wipo.int/edocs/infogdocs/en/ipfactsandfigures2018/).
+* Limited classifications to computer technology subject matter areas.  [In the U.S., it's one of the top technology fields seeking IP protection](https://www.wipo.int/edocs/infogdocs/en/ipfactsandfigures2018/).
   * CPC Class G06 represents a computing, counting and calculating class and coveres:
     * simulators which are concerned with the mathematics of computing the existing or anticipated conditions within the real device or system;
     * simulators which demonstrate, by means involving computing, the function of apparatus or of a system, if no provision exists elsewhere;
@@ -125,28 +110,73 @@ __Assumptions and Approach:__
     * G06N - Computer systems based on specific computational models
     * G06Q - Data processing systems or methods, specifically adapted for admininstrative, commercial financial,  managerial superviory or forecasting purposes
     * G06T - Image data processing or generation, in general
-* Only published patent applications available from https://patents.google.com and of U.S. origin were used in the development and application of ___landscraper___
+* Used U.S. published patent applications available from https://patents.google.com
 
-* Select portions of a patent publication were used in the development and application (see: [Brief Background](#background)), rather than the entire document as well as other related documentation (e.g., prosecution history, litigation outcomes, etc.).
+* Predictions rely on selected portions of a patent publication (see: [Brief Background](#background)), rather than the entire document as well as other related documentation (e.g., prosecution history, litigation outcomes, etc.).
+
+* Down sampled training data to 100 patent applications in each classification
+---
+
+## Techniques and Tools <a name="techniques"></a>
+
+### 1.) Prepare corpus:
+
+___landscraper___ __python files and notebooks:__
+
+  * [./notebooks/scraper.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/scraper.ipynb): jupyter notebook used to generate corpus
+
+  * [./scraper.py](https://github.com/akhil-jindal/landscraper/blob/master/scraper.py): module containing necessary functions and classes for ./notebooks/scraper.ipynb
+
+__Imported libraries:__
+
+  * [BeautifulSoup4](https://pypi.org/project/beautifulsoup4/) - pulling data of HTML and XML files
+  * [requests](https://pypi.org/project/requests/2.7.0/) - send HTTP requests
+  * glob - finds all the pathnames matching a specified pattern according to the rules used by the Unix shell
+  * re - provides regular expression matching operations
+  * csv - used to import and export spreadsheets and databases
+  * os - provides a portable way of using operating system dependent functionality
+  * [pandas](https://pandas.pydata.org/) - provides high-performance, easy-to-use data structures and data analysis tools 
+
+
+### 2.) Training a classifier and evaluate performance
+
+___landscraper___ __python files and notebooks:__
+
+* [./notebooks/pipeline.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/pipeline.ipynb): jupyter notebook used to:
+  * Convert corpus into matrix of token counts
+  * Transform a count matrix to a normalized term-frequency times inverse document-frequency (tf-idf) representation
+  * Train a model using the transformed representation of the corpus
+  * Test and evaluate performance on a test set 
+
+__Imported libraries:__
+
+* [Sklearn](https://scikit-learn.org/stable/) - used to build pipeline
+* [numpy](https://www.numpy.org/) - used to handle array objects
+
+
+### 3.) Parameter tuning using grid search
+
+___landscraper___ __python files and notebooks:__
+
+* [./notebooks/gridsearch.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/gridsearch.ipynb) - used to:
+  * run an exhaustive search of the best parameters on a grid of possible values
+  * export best performing model
+  
+__Imported libraries:__
+
+* [Sklearn](https://scikit-learn.org/stable/) - used to perform grid search
+* [matplotlib](https://matplotlib.org/) and [scikitplot](https://scikit-plot.readthedocs.io/en/stable/) - used visualize parameter tuning results
+
+### Apply best performing model
+
+* [./notebooks/applymodel.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/gridsearch.ipynb)
 
 ---
 
-### Techniques and Tools <a name="techniques"></a>
-
-__Implementation:__
-
-1.) Prepare a corpus (see: /scraper.ipynb)
-
-2.) Training (see: /trainer.ipynb)
-
-3.) Predicting landscape (see: /landscape.ipynb)
+## Results and Conclusions <a name="results"></a>
 
 ---
 
-### Results and Conclusions <a name="results"></a>
-
----
-
-### Appendix <a name="results"></a>
+## Appendix <a name="results"></a>
 
 ---
