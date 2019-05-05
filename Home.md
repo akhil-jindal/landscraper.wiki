@@ -14,9 +14,11 @@ __Contributor: Akhil Jindal__ | https://github.com/akhil-jindal/
 
 4.) [Techniques and Tools](#techniques)
 
-5.) [Results and Conclusions](#results)
+5.) [Results](#results)
 
-6.) [Appendix](#appendix)
+6.) [Discussion of Outcomes](#discussion)
+
+7.) [Appendix](#appendix)
 
 ---
 
@@ -85,9 +87,8 @@ __Major Tasks:__
 Below the major tasks are simplifications and assumptions I made for the purposes of this project.
 
 1.) [Prepare a corpus for training](#prep)
-- Limited classifications to computer technology subject matter areas.  [In the U.S., it's one of the top technology fields seeking IP protection](https://www.wipo.int/edocs/infogdocs/en/ipfactsandfigures2018/).
-- CPC Class G06 represents a broad class covering: computing, counting and calculating class
-- [G06 sub-classifications used for training](https://www.uspto.gov/web/patents/classification/cpc/html/cpc-G.html#G06):
+- Selected classifications to predict in only computer technology subject matter areas.  [In the U.S., it's one of the top technology fields seeking IP protection](https://www.wipo.int/edocs/infogdocs/en/ipfactsandfigures2018/).
+- CPC Class G06 represents a broad class covering: computing, counting and calculating class.  [Sub-classes](https://www.uspto.gov/web/patents/classification/cpc/html/cpc-G.html#G06) include:
 
 | CPC Class |                                      Definition                                      |
 |:---------:|:------------------------------------------------------------------------------------:|
@@ -175,7 +176,7 @@ ___landscraper___ specific files:
 
 ---
 
-## Results and Conclusions <a name="results"></a>
+## Results <a name="results"></a>
 
 More detailed metrics can be found in the [Appendix](#appendix)
 
@@ -204,7 +205,7 @@ It should be noted, that this 'expanded test' uses data that has not been traine
 |:-----------:|:-------------:|:-------------:|
 |![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/data/images/model1_final.png) | ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/data/images/model2_final.png) | ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/data/images/model3_final.png)|
 
-### Example of 'Key Player' Prediction:
+### An Example of 'Key Player' Prediction:
 
 A random sample of 3 applications from the expanded testing set were selected.  Model 1 performs the worst in this sample test, where only 1 out of 3 classifications/'key players' were identified correctly.
 
@@ -221,6 +222,20 @@ __SGDClassifier w/ Stop Words (Model 2)__
 __SGDClassifier w/ Parameter Tuning (Model 3)__
 
 ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/data/images/kp_2.png)
+
+---
+
+## Discussion of Outcomes <a name="discussion"></a>
+
+Although the initial results of ___landscaper___ look promising.  It is important to establish a metric to compare the quality of predictions across the current and future models.  __Precision__ and __recall__ are two important evaluation metrics for comparing classification models (see graphic below).  Where tp → true positive, fp → false positive, fn → false negative.  In this classification context, a false positive (fp) results in a Type I error and a false negative (fn) results in a Type II error.
+
+![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/data/images/p_vs_r.png)
+
+To improve the results of ___landscraper___, I believe it would be beneficial to perform another grid-search that prioritizes __recall__ rather than precision.  The rationale being that: if the number of false negatives it predicts are minimized, then recall performance for a particular model can improve.  Stated differently, if the number of times the model fails to reject a false null hypothesis decreases, then recall performance can increase.  Accordingly, I believe that performing another grid-search involving a larger number of parameters and features to maximize recall performance will yield more sensitive results and serve as a more useful tool for IP decision makers.
+
+Another aspect that I believe ___landscraper___ can improve upon is the quality of training data used.  Each patent application is organized slightly differently, as does the web-page representations (HTML) of each patent application.  This inconsistency made it difficult to cleanly extract the text content for only pertinent information (via BeautifulSoup).  If a better extraction protocol were developed then I believe the corpus quality would improve.  Accordingly, re-training ___landscraper___ with a higher quality corpus (and with larger number of documents per classification), would provide better predictive power.
+
+Finally, the selection of classifications can be expanded in future training.  I think it would be interesting (and useful) to test whether a trained classifier could discriminate between two disparate classifications, rather than in the same field (as is the case with the sub-classes of G06).  
 
 ---
 
