@@ -1,6 +1,6 @@
 # landscraper - doing the dirty work for intellectual property (IP) decisions
 
-__Contributer: Akhil Jindal__ | https://github.com/akhil-jindal/
+__Contributor: Akhil Jindal__ | https://github.com/akhil-jindal/
 
 ---
 
@@ -37,7 +37,7 @@ It's difficult to make IP decisions for newly developed technologies, especially
 
 * Which aspects of our technology should we focus on for IP protection, and which require further development?
 
-These questions are difficult to answer and require capital and time intensive resources, an require IP decision makers to deeply understand the technology and the state of the art, and avoid analysis paralysis, emotional bias, and decision fatigue.
+These questions are difficult to answer and typically require capital and time intensive resources. Furthermore, IP decision makers are required to have a strong understand the technology and the corresponding state of the art, as well as avoid analysis paralysis, emotional bias, and decision fatigue.
 
 ---
 ## Brief Background <a name="background"></a>
@@ -94,38 +94,41 @@ A user can input a sample patent application (i.e., a target patent application)
 __Assumptions:__
 
 * Limited classifications to computer technology subject matter areas.  [In the U.S., it's one of the top technology fields seeking IP protection](https://www.wipo.int/edocs/infogdocs/en/ipfactsandfigures2018/).
-  * CPC Class G06 represents a computing, counting and calculating class and coveres:
-    * simulators which are concerned with the mathematics of computing the existing or anticipated conditions within the real device or system;
-    * simulators which demonstrate, by means involving computing, the function of apparatus or of a system, if no provision exists elsewhere;
-    * image data processing or generation.
+  * CPC Class G06 represents a broad class covering: computing, counting and calculating class
   * [G06 sub-classifications used for training](https://www.uspto.gov/web/patents/classification/cpc/html/cpc-G.html#G06):
-    * G06C - Digital computer in which all the computation is effected mechanically
-    * G06D - Digital fluid-pressure computing devices
-    * G06E - Optical computing devices
-    * G06F - Electric digital data processing
-    * G06G - Analogue computers
-    * G06J - Hybrid computing arrangements
-    * G06K - Recognition of data, presentation of data, record carriers, ahndling record carriers
-    * G06M - Counting mechanisms; counting of objects not otherwise provided for
-    * G06N - Computer systems based on specific computational models
-    * G06Q - Data processing systems or methods, specifically adapted for admininstrative, commercial financial,  managerial superviory or forecasting purposes
-    * G06T - Image data processing or generation, in general
+
+
+| CPC Class |                                      Definition                                      |
+|:---------:|:------------------------------------------------------------------------------------:|
+|    G06C   |        Digital computer in which all the computation is effected mechanically        |
+|    G06D   |                       Digital fluid-pressure computing devices                       |
+|    G06E   |                               Optical computing devices                              |
+|    G06F   |                           Electric digital data processing                           |
+|    G06G   |                                  Analogue computers                                  |
+|    G06J   |                             Hybrid computing arrangements                            |
+|    G06K   | Recognition of data, presentation of data, record carriers, handling record carriers |
+|    G06M   |                Counting mechanisms, counting of objects                              |
+|    G06N   |                Computer systems based on specific computational models               |
+|    G06Q   |               Data processing systems or methods, specifically adapted               |
+|    G06T   |                              Image processing                                        |
+
 * Used U.S. published patent applications available from https://patents.google.com
 
 * Predictions rely on selected portions of a patent publication (see: [Brief Background](#background)), rather than the entire document as well as other related documentation (e.g., prosecution history, litigation outcomes, etc.).
 
-* Down sampled training data to 100 patent applications in each classification
+* Down sampled training data to 100 patent applications in each classification to create a balanced dataset
 ---
 
 ## Techniques and Tools <a name="techniques"></a>
 
-### 1.) Prepare corpus:
+### 1.) Preparing a corpus:
 
-___landscraper___ __python files and notebooks:__
+___landscraper___ __specific files:__
 
-  * [./notebooks/scraper.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/scraper.ipynb): jupyter notebook used to generate corpus
-
-  * [./scraper.py](https://github.com/akhil-jindal/landscraper/blob/master/scraper.py): module containing necessary functions and classes for ./notebooks/scraper.ipynb
+[./notebooks/scraper.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/scraper.ipynb)
+* Fetch patent applications from https://patents.google.com
+* Extract pertinent text from patent applications
+* Save the extracted text
 
 __Imported libraries:__
 
@@ -140,43 +143,103 @@ __Imported libraries:__
 
 ### 2.) Training a classifier and evaluate performance
 
-___landscraper___ __python files and notebooks:__
+___landscraper___ __specific files:__
 
-* [./notebooks/pipeline.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/pipeline.ipynb): jupyter notebook used to:
+[./notebooks/pipeline.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/pipeline.ipynb)
   * Convert corpus into matrix of token counts
   * Transform a count matrix to a normalized term-frequency times inverse document-frequency (tf-idf) representation
   * Train a model using the transformed representation of the corpus
-  * Test and evaluate performance on a test set 
+  * Test and evaluate performance on a test set
+  * Perform a grid-search for parameter tuning
+  * Visualize sklearn results
+  * Export trained classifiers for future use
 
 __Imported libraries:__
 
-* [Sklearn](https://scikit-learn.org/stable/) - used to build pipeline
-* [numpy](https://www.numpy.org/) - used to handle array objects
+* [sklearn](https://scikit-learn.org/stable/) - used to build pipeline, perform grid search and evaluate results
+* [nltk](https://www.nltk.org/) - added stop words, stemming and lemmatization
+* [numpy](https://www.numpy.org/) - handled array objects
+* [matplotlib](https://matplotlib.org/) and [scikitplot](https://scikit-plot.readthedocs.io/en/stable/) - visualize results
+* glob - finds all the pathnames matching a specified pattern according to the rules used by the Unix shell
+* re - provides regular expression matching operations
+* os - provides a portable way of using operating system dependent functionality
+* pickle - exported trained classification models
 
+### 3.) Applying the best performing models
 
-### 3.) Parameter tuning using grid search
+___landscraper___ __specific files:__
 
-___landscraper___ __python files and notebooks:__
+[./notebooks/expanded_test.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/expanded_test.ipynb)
 
-* [./notebooks/gridsearch.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/gridsearch.ipynb) - used to:
-  * run an exhaustive search of the best parameters on a grid of possible values
-  * export best performing model
-  
-__Imported libraries:__
-
-* [Sklearn](https://scikit-learn.org/stable/) - used to perform grid search
-* [matplotlib](https://matplotlib.org/) and [scikitplot](https://scikit-plot.readthedocs.io/en/stable/) - used visualize parameter tuning results
-
-### Apply best performing model
-
-* [./notebooks/applymodel.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/gridsearch.ipynb)
+* Applied three exported models to a large sample of patent applications that were not included in the training or testing of the models
+* Provided a list of top 3 'key players' for a selected patent application as well as their predicted CPC classification.
 
 ---
 
 ## Results and Conclusions <a name="results"></a>
 
+### Training SDGClassifier and evaluating performance:
+
+More detailed metrics can be found in the [Appendix](#appendix)
+
+__Model 1 - A starting point with SDGClassifer:__
+
+Cross Validation Confusion Matrix |  Prediction Confusion Matrix
+:--------------------------------:|:------------------------------------:
+![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model1_cv_visual.png) | ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model1_predict_visual.png)
+
+__Model 2 - SDGClassfier w/ stop-words (both 'english' and patent-specific):__
+
+Cross Validation Confusion Matrix |  Prediction Confusion Matrix
+:--------------------------------:|:------------------------------------:
+![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model2_cv_visual.png) | ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model2_predict_visual.png)
+
+__Model 3 - SDGClassfier w/ best performing parameters from grid-search:__
+
+Cross Validation Confusion Matrix |  Prediction Confusion Matrix
+:--------------------------------:|:------------------------------------:
+![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model3_cv_visual.png) | ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model3_predict_visual.png)
+
+### Application of the Models to another data set:
+
+The expanded test was applied to the following data set:
+
+| CPC Class | Number of Patent Applications |
+|:---------:|:-----------------------------:|
+|    G06C   |              367              |
+|    G06D   |               0               |
+|    G06E   |               61              |
+|    G06F   |              1717             |
+|    G06G   |              100              |
+|    G06J   |               88              |
+|    G06K   |              880              |
+|    G06M   |               14              |
+|    G06N   |              182              |
+|    G06T   |              895              |
+|    G06Q   |              963              |
+
+
+
 ---
 
 ## Appendix <a name="results"></a>
+
+__Model 1 - A starting point with SDGClassifer:__
+
+Cross Validation Report |  Prediction Report
+:--------------------------------:|:------------------------------------:
+![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model1_cv_report.png) | ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model1_predict_report.png)
+
+__Model 2 - SDGClassfier w/ stop-words (both 'english' and patent-specific):__
+
+Cross Validation Report |  Prediction Report
+:--------------------------------:|:------------------------------------:
+![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model2_cv_report.png) | ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model2_predict_report.png)
+
+__Model 3 - SDGClassfier w/ best performing parameters from grid-search:__
+
+Cross Validation Report |  Prediction Report
+:--------------------------------:|:------------------------------------:
+![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model3_cv_report.png) | ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/images/model3_predict_report.png)
 
 ---
