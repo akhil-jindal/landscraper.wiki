@@ -239,7 +239,7 @@ Finally, the selection of classifications can be expanded in future training.  I
 
 ---
 
-## Appendix <a name="results"></a>
+## Appendix <a name="appendix"></a>
 
 
 __Model 1 - A starting point with SGDClassifier:__
