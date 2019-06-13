@@ -24,7 +24,10 @@ __Contributor: Akhil Jindal__ | https://github.com/akhil-jindal/
 
 ## Introduction <a name="introduction"></a>
 
-It's difficult to make IP decisions for newly developed technologies, especially early on.  Currently, IP decision makers include subject matter experts (SMEs), IP attorneys, and business strategists that work together and try to answer questions such as:
+### The Problem:
+
+It's difficult to make intellectual property (IP) decisions for newly developed technologies, especially early on.  Currently, IP decision makers include subject matter experts (SMEs), IP attorneys, and business strategists
+that work together and try to answer questions such as:
 
 * What intellectual property strategy should we consider for our technology?
   * Patent
@@ -32,19 +35,21 @@ It's difficult to make IP decisions for newly developed technologies, especially
   * Other technology transfer mechanisms (e.g., publications, defensive public disclosures, etc.)
 
 * How many and what kinds of 'key players' are practicing in this technology area?
-  * Licensees?
+  * Licensing opportunities?
   * Competitors?
   
 * Can we forecast any roadblocks in securing protection and enforceability?
 
 * Which aspects of our technology should we focus on for IP protection, and which require further development?
 
-These questions are difficult to answer and typically require capital and time intensive resources. Furthermore, IP decision makers are required to have a strong understand the technology and the corresponding state of the art, as well as avoid analysis paralysis, emotional bias, and decision fatigue.
+These questions are difficult to answer and typically require capital and time-intensive resources. In addition, it is required that IP decision makers have a strong understanding of the technology and the current state of the art. Finally, in order to make effective strategic and business decisions, one must avoid analysis paralysis, emotional bias, and decision fatigue.
 
-The goal of ___landscraper___ is to provide a starting point for understanding the 'patent landscape' for a given patent application.  For example:
+### The Goal:
 
-* Identification of a published patent classification corresponding to the given patent application
-* Identification of 'key players' (e.g., potential competitors and/or licensees) for the given target patent application
+___landscraper___ provides a starting point for understanding the 'patent landscape' for a given patent application, by providing information such as:
+
+* Identification of a published patent classification corresponding to the patent application
+* Identification of 'key players' (e.g., potential competitors and/or licensees) for the patent application
 
 ---
 ## Brief Background <a name="background"></a>
@@ -62,7 +67,7 @@ __What is a patent publication classification?:__
 
 It is a system for examiners of patent offices or other people to categorize (code) documents, such as published patent applications, according to the technical features of their content.
 
-For this project I will be focusing on a particular [Cooperative Patent Classifications (CPC)](https://www.uspto.gov/web/patents/classification/cpc/html/cpc.html) class (G06, as discussed below).  Spending a couple minutes navigating through this link can give you a sense of the magnitude and granularity of patent classifications across a broad range of technical domains.
+For this project, I will be focusing on a particular [Cooperative Patent Classifications (CPC)](https://www.uspto.gov/web/patents/classification/cpc/html/cpc.html) class (G06, as discussed below).  Spending a couple minutes navigating through this link can give you a sense of the magnitude and granularity of patent classifications across a broad range of technical domains.
 
 __What a patent application looks like:__
 
@@ -82,12 +87,11 @@ The red boxes below represent portions of the patent application that ___landscr
 
 ## Objectives <a name="objectives"></a>
 
-__Major Tasks:__
-
-Below the major tasks are simplifications and assumptions I made for the purposes of this project.
+A total of three objectives were outlined in order to realize the goals of ___landscraper___. Several simplifications and assumptions (bulleted below) were made for each objective in order to overcome some of the challenges that each objective poses.
 
 1.) [Prepare a corpus for training](#prep)
-- Selected classifications to predict in only computer technology subject matter areas.  [In the U.S., it's one of the top technology fields seeking IP protection](https://www.wipo.int/edocs/infogdocs/en/ipfactsandfigures2018/).
+- Prepared a corpus using U.S. published patent applications available from Google.
+- Selected a ‘small’ number of classifications involving computer technology.   [In the U.S., it's one of the top technology fields seeking IP protection](https://www.wipo.int/edocs/infogdocs/en/ipfactsandfigures2018/).
 - CPC Class G06 represents a broad class covering: computing, counting and calculating class.  [Sub-classes](https://www.uspto.gov/web/patents/classification/cpc/html/cpc-G.html#G06) include:
 
 | CPC Class |                                      Definition                                      |
@@ -104,18 +108,18 @@ Below the major tasks are simplifications and assumptions I made for the purpose
 |    G06Q   |               Data processing systems or methods, specifically adapted               |
 |    G06T   |                              Image processing                                        |
 
-- Used U.S. published patent applications available from https://patents.google.com
 
 2.) [Train classifiers and evaluate their performance](#train)
 
-- Grid search was limited to several features/parameters
+- Parameter tuning via a grid search was limited to several features/parameters
 
-- Down sampled training data to 100 patent applications in each classification to create a balanced dataset
+- Training data was down sampled to 100 patent applications per classification to create a balanced dataset
 
 - Training and testing relied on selected portions of a patent publication (see: [Brief Background](#background)), and does not consider other related documentation (e.g., prosecution history, litigation outcomes, etc.).
 
 3.) [Apply trained classifiers](#apply)
 
+- Randomly sampled a patent publications to perform ‘key player’ prediction
 
 ---
 
@@ -123,56 +127,50 @@ Below the major tasks are simplifications and assumptions I made for the purpose
 
 __1.) Preparing a corpus:__<a name="prep"></a>
 
-___landscraper___ specific files:
-
 [./notebooks/scraper.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/scraper.ipynb)
-* Fetch patent applications from https://patents.google.com
-* Extract pertinent text from patent applications
-* Save text content in respective classification folder
 
-Imported libraries:
+Google provides downloadable csv’s of patent applications that were filed by entities around the world. However, it was necessary to remove any non-U.S patents, using pandas and csv, from the list of potential patent applications to select for a corpus.
 
-  * [BeautifulSoup4](https://pypi.org/project/beautifulsoup4/) - pulling data of HTML and XML files
-  * [requests](https://pypi.org/project/requests/2.7.0/) - send HTTP requests
-  * glob - finds all the pathnames matching a specified pattern according to the rules used by the Unix shell
-  * re - provides regular expression matching operations
-  * csv - used to import and export spreadsheets and databases
-  * os - provides a portable way of using operating system dependent functionality
-  * [pandas](https://pandas.pydata.org/) - provides high-performance, easy-to-use data structures and data analysis tools 
+Imported libraries, requests and BeautifulSoup4, were utilized by _scraper.ipynb_ in order to fetch and extract text content for training, respectively. BeautifulSoup4 relies on an HTML source to provide a user with the ability to extract pertinent content (e.g., text, images, videos, etc.). In this case, the text content extracted by BeautifulSoup4 was converted into ‘utf-8’ format to ensure proper character encoding. 
 
+File management, file navigation, and handling of regular expressions were performed by utilizing os, glob and re, respectively.
+
+Finally, the text content for each patent application was saved to its corresponding classification folder.
 
 __2.) Training classifiers and evaluating performance:__<a name="train"></a>
 
-___landscraper___ specific files:
-
 [./notebooks/pipeline.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/pipeline.ipynb)
-  * Convert corpus into matrix of token counts
-  * Transform a count matrix to a normalized term-frequency times inverse document-frequency (tf-idf) representation
-  * Train a model using the transformed representation of the corpus
-  * Test and evaluate performance on a test set
-  * Perform a grid-search for parameter tuning
-  * Visualize sklearn results
-  * Export trained classifiers for future use
 
-Imported libraries:
+The corpus was split into a training group and testing group, and then a pipeline was created, using sklearn, to
+accomplish an assortment of tasks:
 
-* [sklearn](https://scikit-learn.org/stable/) - used to build pipeline, perform grid search and evaluate results
-* [nltk](https://www.nltk.org/) - added stop words, stemming and lemmatization
-* [numpy](https://www.numpy.org/) - handled array objects
-* [matplotlib](https://matplotlib.org/) and [scikitplot](https://scikit-plot.readthedocs.io/en/stable/) - visualize results
-* glob - finds all the pathnames matching a specified pattern according to the rules used by the Unix shell
-* re - provides regular expression matching operations
-* os - provides a portable way of using operating system dependent functionality
-* pickle - exported trained classification models
+* Extraction of features 
+* Conversion of corpus into sparse matrices of token counts
+* Transformation of the count matrices to a normalized term-frequency times inverse document-frequency (tf-idf) representation
+* Training of the model via a classifier (i.e., Naïve Bayes or SGDClassifier)
+
+Stop words are provided by nltk, but are limited to common English words. There are many other words
+frequently used in patent applications that do not add ‘value’, ‘meaning’ or ‘context’ to the semantics of the
+document. For this reason, several patent-specific stop words and their corresponding word-stems and
+lemmatizations were added to the ‘out-of-the-box’ stop word list provided by nltk.
+
+SGDClassifier, as provided by sklearn, offers the ability to fine tune parameters and other features of the
+classifier in order to yield predictions that meet the user’s standard. A cross validation grid-search was
+performed to tune a selected number of parameters and then matplotlib and scikitplot were used to visualize
+the results across the three trained models (i.e., ‘an out-of-box’ SGDClassifier, SGDClassifier with stop words,
+SGDClassifier with tuned parameters).
+
+Finally, pickle was used to export the three types of SGDClassifiers for later testing on a broader set of data
 
 __3.) Application of classifiers:__<a name="apply"></a>
 
-___landscraper___ specific files:
-
 [./notebooks/predict_G06.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/predict_G06.ipynb)
 
-* Applied three exported models to a large sample of patent applications that were not included in the training or testing of the models
-* Provided a list of top 3 'key players' for a selected patent application as well as their predicted CPC classification.
+In order to accomplish the second goal of __landscraper__, a ‘key player’ prediction was also necessary. Prior to this step, only classifications were offered as predictions. A function was created to identify the assignee (i.e., business, organization, etc.) with the largest number of assigned patents (i.e., mode) for a predicted
+classification. This was implemented by querying the same .csv’s that were used to prepare the corpus.
+After loading the three trained classifiers with pickle, a large sample set of patent applications that were not
+included in the training or testing of the classifiers were used as input for predictions. Subsequently, their
+prediction metrics were evaluated and are presented in the results section. Finally, a list of the top 'key player' for (3) randomly selected patent applications as well as their predicted CPC classifications was also performed.
 
 ---
 
