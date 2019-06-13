@@ -166,8 +166,9 @@ __3.) Application of classifiers:__<a name="apply"></a>
 
 [./notebooks/predict_G06.ipynb](https://github.com/akhil-jindal/landscraper/blob/master/notebooks/predict_G06.ipynb)
 
-In order to accomplish the second goal of __landscraper__, a ‘key player’ prediction was also necessary. Prior to this step, only classifications were offered as predictions. A function was created to identify the assignee (i.e., business, organization, etc.) with the largest number of assigned patents (i.e., mode) for a predicted
+In order to accomplish the second goal of ___landscraper___, a ‘key player’ prediction was also necessary. Prior to this step, only classifications were offered as predictions. A function was created to identify the assignee (i.e., business, organization, etc.) with the largest number of assigned patents (i.e., mode) for a predicted
 classification. This was implemented by querying the same .csv’s that were used to prepare the corpus.
+
 After loading the three trained classifiers with pickle, a large sample set of patent applications that were not
 included in the training or testing of the classifiers were used as input for predictions. Subsequently, their
 prediction metrics were evaluated and are presented in the results section. Finally, a list of the top 'key player' for (3) randomly selected patent applications as well as their predicted CPC classifications was also performed.
