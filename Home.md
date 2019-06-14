@@ -212,10 +212,12 @@ However, we see the results improve for Model 2 and Model 3, where 2 out of 3 cl
 
 
 __SGDClassifier (Model 1)__
+
 ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/data/images/kp_1.png)
 
 
 __SGDClassifier w/ Stop Words (Model 2)__
+
 ![](https://raw.githubusercontent.com/akhil-jindal/landscraper/master/data/images/kp_2.png) 
 
 __SGDClassifier w/ Parameter Tuning (Model 3)__
